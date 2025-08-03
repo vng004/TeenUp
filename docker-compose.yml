@@ -1,0 +1,30 @@
+services:
+  backend:
+    build:
+      context: ./BE  # Đảm bảo đường dẫn chính xác tới thư mục backend
+    ports:
+      - "8686:8686"
+    environment:
+      - PORT=8686
+      - URI_MG=mongodb://mongo:27017/TEENUP  # Dùng mongo service trong Docker Compose
+      - VITE_URL=http://frontend:5173  # Liên kết với frontend service
+    depends_on:
+      - mongo  # Đảm bảo MongoDB được khởi động trước khi backend chạy
+
+  frontend:
+    build:
+      context: ./FE  # Đảm bảo đường dẫn chính xác tới thư mục frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend  # Đảm bảo backend chạy trước frontend
+
+  mongo:
+    image: mongo:latest  # Sử dụng MongoDB chính thức từ Docker Hub
+    volumes:
+      - mongo-data:/data/db  # Lưu trữ dữ liệu của MongoDB để không mất khi khởi động lại
+    ports:
+      - "27017:27017"
+
+volumes:
+  mongo-data:
